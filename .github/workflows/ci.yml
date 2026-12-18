@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  workflow_call:
+  push:
+    branches:
+      - main
+      - devel
+  pull_request:
+    branches:
+      - main
+      - devel
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, Typecheck & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Set up Python and dependencies
+        run: |
+          uv python install 3.13
+          uv sync --locked --all-groups
+
+      - name: Run static checks (ruff & mypy)
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
+          uv run mypy kuatiar tests
+
+      - name: Run headless tests
+        run: |
+          uv run pytest
+          echo; echo "Plain Text showcase example:"
+          uv run python examples/showcase.py --plain
+          echo; echo "JSON showcase example:"
+          uv run python examples/showcase.py --json
+
+      - name: Audit REUSE & SPDX compliance
+        uses: fsfe/reuse-action@v6

@@ -1,0 +1,54 @@
+version = 1
+
+# Documentation, Privacy, Security & Agent Governance Files (no inline SPDX headers)
+[[annotations]]
+path = [
+    "README.md",
+    "PRIVACY.md",
+    "SECURITY.md",
+    "AGENTS.md",
+    ".agents/**",
+    ".github/**",
+    "TODO/**",
+    "docs/**",
+    "man/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Christian Tosta"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Configuration Files, Pure Data, Themes, Lockfiles & Packaging Metadata
+[[annotations]]
+path = [
+    "kuatiar/themes/*.toml",
+    "kuatiar/py.typed",
+    "config/**",
+    "examples/**",
+    "schemas/**",
+    "*.conf",
+    "*.cfg",
+    "*.ini",
+    "*.service",
+    "*.json",
+    "*.yaml",
+    "*.yml",
+    "*.toml",
+    "*.lock",
+    "po/*.po",
+    "po/*.pot",
+    "MANIFEST.in",
+    ".gitignore",
+    ".gitattributes",
+]
+precedence = "closest"
+SPDX-FileCopyrightText = "2026 Christian Tosta"
+SPDX-License-Identifier = "Apache-2.0"
+
+[[annotations]]
+path = [
+    "**/__pycache__/**",
+    "**/*.pyc",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Christian Tosta"
+SPDX-License-Identifier = "Apache-2.0"

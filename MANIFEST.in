@@ -1,0 +1,10 @@
+include pyproject.toml LICENSE.md README.md SECURITY.md REUSE.toml
+recursive-include LICENSES *
+recursive-include kuatiar *.py *.toml py.typed
+recursive-include tests *.py
+recursive-include examples *.py
+prune TODO
+prune .agents
+exclude AGENTS.md uv.lock
+global-exclude __pycache__ *.py[cod]
+
