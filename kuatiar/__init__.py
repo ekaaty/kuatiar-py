@@ -14,13 +14,13 @@ from kuatiar.colorscheme import (
     theme_cache_path,
     validate_scheme_name,
 )
-from kuatiar.console import ConsoleReporter
+from kuatiar.console import ConsoleReporter, ReporterOptions, TitleOptions
 from kuatiar.defaults import (
     STYLE_DEFAULTS,
     default_palette,
     default_style_modifiers,
 )
-from kuatiar.protocols import (
+from kuatiar.protocol import (
     PROTOCOL_VERSION,
     OutputMode,
     ProtocolEnvelope,
@@ -43,9 +43,11 @@ __all__ = [
     "ConsoleReporter",
     "OutputMode",
     "ProtocolEnvelope",
+    "ReporterOptions",
     "Symbol",
     "Theme",
     "ThemeLoadError",
+    "TitleOptions",
     "contrast_foreground",
     "default_palette",
     "default_style_modifiers",

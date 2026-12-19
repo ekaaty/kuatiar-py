@@ -12,7 +12,7 @@ import json
 import re
 from typing import TYPE_CHECKING, Any
 
-from kuatiar.protocols import OutputMode, ProtocolEnvelope
+from kuatiar.protocol import OutputMode, ProtocolEnvelope
 from kuatiar.theme import contrast_foreground
 
 try:

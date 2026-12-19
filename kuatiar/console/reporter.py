@@ -12,13 +12,13 @@ import shutil
 import sys
 from typing import Any, TextIO
 
+from kuatiar.console.options import ReporterOptions, TitleOptions
 from kuatiar.console.specs import DEFAULT_STATUS_SPEC, STATUS_SPECS, resolve_line_glyph
 from kuatiar.console.table import render_plain_table, render_rich_table, resolve_table_style
 from kuatiar.console.widgets import render_flux_diagram, render_json_dump
-from kuatiar.protocols import (
+from kuatiar.protocol import (
     OutputMode,
     ProtocolEnvelope,
-    parse_output_mode,
     resolve_output_mode,
 )
 from kuatiar.symbols import Symbol
@@ -45,25 +45,34 @@ class ConsoleReporter:
         use_rich: bool | None = None,
         output_mode: OutputMode | str = OutputMode.AUTO,
         width: int | None = None,
+        options: ReporterOptions | None = None,
     ) -> None:
-        self._stdout: TextIO = stdout or sys.stdout
-        self._stderr: TextIO = stderr or sys.stderr
-        self._fixed_width: int | None = width
-        self.theme: Theme = theme or Theme.default()
+        opts = options or ReporterOptions(
+            theme=theme,
+            console=console,
+            err_console=err_console,
+            stdout=stdout,
+            stderr=stderr,
+            use_rich=use_rich,
+            output_mode=output_mode,
+            width=width,
+        )
 
-        configured = parse_output_mode(output_mode)
-        if configured == OutputMode.AUTO and use_rich is not None:
-            configured = OutputMode.RICH if use_rich else OutputMode.PLAIN
+        self._stdout: TextIO = opts.stdout or sys.stdout
+        self._stderr: TextIO = opts.stderr or sys.stderr
+        self._fixed_width: int | None = opts.width
+        self.theme: Theme = opts.theme or Theme.default()
 
+        configured = opts.resolved_configured_mode()
         self.mode: OutputMode = resolve_output_mode(configured, self._stdout)
         self.use_rich: bool = self.mode == OutputMode.RICH
         rich_theme = self.theme.to_rich_theme()
 
         if self.use_rich and RICH_CONSOLE_AVAILABLE and rich_theme is not None:
-            self.console: Console | None = console or Console(
+            self.console: Console | None = opts.console or Console(
                 theme=rich_theme, markup=True, file=self._stdout, force_terminal=True
             )
-            self.err_console: Console | None = err_console or Console(
+            self.err_console: Console | None = opts.err_console or Console(
                 theme=rich_theme,
                 markup=True,
                 stderr=True,
@@ -159,8 +168,11 @@ class ConsoleReporter:
         up_line: str | None = None,
         sub_line: str | bool | None = None,
         color: str | None = None,
+        options: TitleOptions | None = None,
     ) -> None:
         """Render an uppercase section header with optional top and bottom rules."""
+        opt = options or TitleOptions(up_line=up_line, sub_line=sub_line, color=color)
+
         if self.mode == OutputMode.JSON:
             self.emit_json(
                 ProtocolEnvelope(
@@ -175,11 +187,11 @@ class ConsoleReporter:
         clamped = min(max(level, 0), 5)
         indicator = getattr(Symbol, f"TITLE_LEVEL_{clamped}", Symbol.TITLE_LEVEL_5)
 
-        if up_line is not None:
-            self.line(style=up_line, level=level, color=color)
+        if opt.up_line is not None:
+            self.line(style=opt.up_line, level=level, color=opt.color)
 
         display_level = 1 if level < 0 else level
-        resolved_color = color or f"title_{clamped}"
+        resolved_color = opt.color or f"title_{clamped}"
         raw_title = (
             f"[bold]{indicator}[/bold] {text.upper()}"
             if self.use_rich
@@ -192,11 +204,11 @@ class ConsoleReporter:
         )
         self.write_stdout(f"\n {header_text}")
 
-        if sub_line is False:
+        if opt.sub_line is False:
             return
 
-        resolved_sub_line = sub_line if isinstance(sub_line, str) else None
-        self.line(style=resolved_sub_line, level=level, color=color)
+        resolved_sub_line = opt.sub_line if isinstance(opt.sub_line, str) else None
+        self.line(style=resolved_sub_line, level=level, color=opt.color)
 
     def item(
         self,

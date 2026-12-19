@@ -1,5 +1,5 @@
 ##
-# @file protocols.py
+# @file protocol.py
 # @brief Output mode resolution (auto, rich, plain, json) and kuatiar.v1 JSONL streaming.
 #
 # SPDX-FileCopyrightText: 2026 Christian Tosta

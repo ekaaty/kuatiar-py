@@ -14,7 +14,7 @@ import json
 import pytest
 
 from kuatiar.console import ConsoleReporter
-from kuatiar.protocols import OutputMode
+from kuatiar.protocol import OutputMode
 from kuatiar.symbols import Symbol
 from kuatiar.theme import Theme
 
