@@ -10,8 +10,17 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import stat
 import sys
 import sysconfig
+
+
+def is_regular_file(path: Path) -> bool:
+    """Return True only if path resolves to a regular file (not FIFO/device/dir)."""
+    try:
+        return stat.S_ISREG(path.stat().st_mode)
+    except OSError:
+        return False
 
 
 def validate_scheme_name(name: str) -> None:
@@ -136,7 +145,7 @@ def resolve_scheme_file(name: str) -> Path:
     for directory in scheme_search_dirs():
         for filename in candidates:
             full_path = directory / filename
-            if full_path.is_file():
+            if is_regular_file(full_path):
                 return full_path
 
     raise FileNotFoundError(f"Colorscheme {name!r} not found in XDG/FHS search paths.")

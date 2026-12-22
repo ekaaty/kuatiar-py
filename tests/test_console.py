@@ -1,6 +1,6 @@
 ##
 # @file test_console.py
-# @brief Headless unit tests for ConsoleReporter in Rich, plain-text, and kuatiar.v1 JSONL modes.
+# @brief Headless unit tests for ConsoleReporter in Rich, plain-text, and JSONL modes.
 #
 # SPDX-FileCopyrightText: 2026 Christian Tosta
 # SPDX-License-Identifier: Apache-2.0
@@ -20,7 +20,6 @@ from kuatiar.theme import Theme
 
 
 def _build_plain_reporter() -> tuple[ConsoleReporter, io.StringIO, io.StringIO]:
-    """Create a headless plain-text ConsoleReporter with captured streams."""
     stdout = io.StringIO()
     stderr = io.StringIO()
     reporter = ConsoleReporter(
@@ -34,7 +33,6 @@ def _build_plain_reporter() -> tuple[ConsoleReporter, io.StringIO, io.StringIO]:
 
 
 def _build_rich_reporter() -> tuple[ConsoleReporter, io.StringIO, io.StringIO]:
-    """Create a headless Rich ConsoleReporter with captured streams."""
     stdout = io.StringIO()
     stderr = io.StringIO()
     reporter = ConsoleReporter(
@@ -93,12 +91,13 @@ def test_jsonl_protocol_and_no_color(monkeypatch: pytest.MonkeyPatch) -> None:
     json_ui.status("hint", "structured hint", ilevel=1)
     envelope = json.loads(stdout.getvalue().strip())
     assert envelope == {
+        "version": 1,
         "protocol": "kuatiar.v1",
         "event": "status",
+        "kind": "hint",
+        "message": "structured hint",
         "level": 1,
-        "status": "hint",
-        "text": "structured hint",
-        "symbol": Symbol.STATUS_HINT,
+        "stderr": False,
         "stream": "stdout",
     }
 
@@ -161,7 +160,7 @@ def test_n_column_table_rendering_plain_and_rich() -> None:
     rich_rep.table(
         payload,
         style={
-            "header": {"color": "invalid_color_fallback", "line": "thin"},
+            "header": {"color": "title_1", "line": "thin"},
             "box": {"border": ("strong", "none", "strong", "none"), "color": "border"},
         },
     )
@@ -179,7 +178,7 @@ def test_flux_diagram_and_json_dump() -> None:
     reporter.json_dump({"status": "ok", "count": 3})
 
     output = stdout.getvalue()
-    assert "▪ CI Pipeline:\n\n    [ Build ] ➔ [ Test ] ➔ [ Deploy ]" in output
+    assert "▪ CI Pipeline:\n    [ Build ] ➔ [ Test ] ➔ [ Deploy ]" in output
 
     json_start = output.index("{")
     parsed = json.loads(output[json_start:])
@@ -188,7 +187,7 @@ def test_flux_diagram_and_json_dump() -> None:
 
 def test_visible_width_ignores_csi_and_osc8() -> None:
     """Verify visible_width ignores CSI and OSC 8 sequences and handles wide glyphs."""
-    from kuatiar import TextSpan, visible_width
+    from kuatiar import Span, SpanRole, visible_width
 
     esc = "\x1b"
     bel = "\x07"
@@ -202,7 +201,7 @@ def test_visible_width_ignores_csi_and_osc8() -> None:
     assert visible_width("✔ OK") == 4
     assert visible_width("漢字") == 4
 
-    link_rendered = TextSpan.link("Docs", uri).render(Theme.builtin_default(), use_rich=True)
+    link_rendered = Span("Docs", SpanRole.LINK, uri).render(Theme.builtin_default(), use_rich=True)
     assert visible_width(link_rendered) == 4
 
 
@@ -221,13 +220,18 @@ def test_wrap_visible_preserves_ansi() -> None:
 
 def test_richtext_and_styled_table_alignment() -> None:
     """Verify RichText rendering and aligned table columns with ANSI-styled cells."""
-    from kuatiar import RichText, TextSpan, visible_width
+    from kuatiar import Line, LineSource, Span, SpanRole, visible_width
 
     theme = Theme.builtin_default()
-    rt = RichText().push(TextSpan.bold("State: ")).push(TextSpan.link("Docs", "file:///docs"))
+    line = Line(
+        LineSource(
+            spans=[Span("State: ", SpanRole.BOLD), Span("Docs", SpanRole.LINK, "file:///docs")],
+            theme=theme,
+        )
+    )
 
-    assert rt.visible_width(theme, use_rich=True) == 11
-    assert rt.render(theme, use_rich=False) == "State: Docs (file:///docs)"
+    assert visible_width(line.render(theme, use_rich=True)) == 11
+    assert line.render(theme, use_rich=False) == "State: Docs"
 
     rich_rep, rich_out, _ = _build_rich_reporter()
     rich_rep.table(

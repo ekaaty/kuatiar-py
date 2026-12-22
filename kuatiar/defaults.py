@@ -27,13 +27,23 @@ KDE_COLOR_RULES: tuple[ColorMappingRule, ...] = (
         fallback="#fcfcfc",
     ),
     ColorMappingRule(
+        tokens=("bg_normal",),
+        ini_keys=("Colors:View.BackgroundNormal", "Background.Color"),
+        fallback="#232629",
+    ),
+    ColorMappingRule(
+        tokens=("bg_alt",),
+        ini_keys=("Colors:View.BackgroundAlternate", "BackgroundIntense.Color"),
+        fallback="#31363b",
+    ),
+    ColorMappingRule(
         tokens=("gray", "muted", "title_5"),
         ini_keys=("Colors:View.ForegroundInactive", "Color0Intense.Color"),
         fallback="#a1a9b1",
     ),
     ColorMappingRule(
         tokens=("border",),
-        ini_keys=("Colors:Window.ForegroundInactive",),
+        ini_keys=("Colors:Window.ForegroundInactive", "Colors:View.ForegroundInactive"),
         fallback="#6c737a",
     ),
     ColorMappingRule(

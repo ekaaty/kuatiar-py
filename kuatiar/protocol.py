@@ -1,6 +1,6 @@
 ##
 # @file protocol.py
-# @brief Output mode resolution (auto, rich, plain, json) and kuatiar.v1 JSONL streaming.
+# @brief Output mode resolution (auto, rich, plain, json) and kuatiar.v1 protocol constants.
 #
 # SPDX-FileCopyrightText: 2026 Christian Tosta
 # SPDX-License-Identifier: Apache-2.0
@@ -8,13 +8,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from enum import StrEnum
-import json
 import os
-from typing import Any, TextIO
+from typing import TextIO
 
 PROTOCOL_VERSION: str = "kuatiar.v1"
+PROTOCOL_SCHEMA_VERSION: int = 1
 
 
 class OutputMode(StrEnum):
@@ -26,40 +25,6 @@ class OutputMode(StrEnum):
     JSON = "json"
 
 
-@dataclass(frozen=True)
-class ProtocolEnvelope:
-    """Structured JSONL record emitted in OutputMode.JSON."""
-
-    event: str
-    level: int | None = None
-    status: str | None = None
-    text: str | None = None
-    symbol: str | None = None
-    stream: str | None = None
-    data: Any = None
-    protocol: str = PROTOCOL_VERSION
-
-    def to_json_line(self) -> str:
-        """Serialize envelope as a compact single-line JSON object omitting unset fields."""
-        payload: dict[str, Any] = {
-            "protocol": self.protocol,
-            "event": self.event,
-        }
-        if self.level is not None:
-            payload["level"] = self.level
-        if self.status is not None:
-            payload["status"] = self.status
-        if self.text is not None:
-            payload["text"] = self.text
-        if self.symbol is not None:
-            payload["symbol"] = self.symbol
-        if self.stream is not None:
-            payload["stream"] = self.stream
-        if self.data is not None:
-            payload["data"] = self.data
-        return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
-
-
 def parse_output_mode(raw: str | OutputMode | None) -> OutputMode:
     """Normalize a string or OutputMode identifier, defaulting to OutputMode.AUTO."""
     if isinstance(raw, OutputMode):
@@ -67,9 +32,12 @@ def parse_output_mode(raw: str | OutputMode | None) -> OutputMode:
     if not raw:
         return OutputMode.AUTO
     normalized = raw.strip().lower()
-    for mode in OutputMode:
-        if mode.value == normalized:
-            return mode
+    if normalized in ("rich", "ansi"):
+        return OutputMode.RICH
+    if normalized in ("plain", "text"):
+        return OutputMode.PLAIN
+    if normalized in ("json", "jsonl", "gui"):
+        return OutputMode.JSON
     return OutputMode.AUTO
 
 

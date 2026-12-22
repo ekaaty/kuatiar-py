@@ -9,23 +9,17 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, TextIO
+from typing import TextIO
 
 from kuatiar.protocol import OutputMode, parse_output_mode
-
-if TYPE_CHECKING:
-    from rich.console import Console
-
-    from kuatiar.theme import Theme
+from kuatiar.widgets.title import TitleOptions
 
 
 @dataclass(frozen=True)
 class ReporterOptions:
     """Structured configuration options for ConsoleReporter instances."""
 
-    theme: Theme | None = None
-    console: Console | None = None
-    err_console: Console | None = None
+    theme: object | None = None
     stdout: TextIO | None = None
     stderr: TextIO | None = None
     use_rich: bool | None = None
@@ -40,10 +34,4 @@ class ReporterOptions:
         return configured
 
 
-@dataclass(frozen=True)
-class TitleOptions:
-    """Optional header borders and color overrides for ConsoleReporter.title."""
-
-    up_line: str | None = None
-    sub_line: str | bool | None = None
-    color: str | None = None
+__all__ = ["ReporterOptions", "TitleOptions"]

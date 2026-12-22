@@ -1,6 +1,6 @@
 ##
 # @file test_theme.py
-# @brief Unit tests for Kuatiar INI theme loading, XDG discovery, WCAG contrast, and validation.
+# @brief Unit tests for Kuatiar INI theme loading, tinting, WCAG 2.1 contrast, and validation.
 #
 # SPDX-FileCopyrightText: 2026 Christian Tosta
 # SPDX-License-Identifier: Apache-2.0
@@ -26,7 +26,27 @@ def test_builtin_default_theme() -> None:
     theme = Theme.builtin_default()
     assert theme.name == "Default"
     assert theme.color("title_0", "") == "#3daee9"
+    assert theme.color("bg_normal", "") == "#232629"
+    assert theme.color("bg_alt", "") == "#31363b"
     assert theme.get("success", "") == "bold #27ae60"
+
+
+def test_theme_tinting_and_themerc_persistence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Verify tint_color, tint_background, and save_to_themerc round-trip."""
+    theme = Theme.builtin_default()
+    assert theme.tint_background("info", 0.0) == "#232629"
+    assert theme.tint_background("info", 1.0) == "#1d99f3"
+    tinted = theme.tint_background("info", 0.16)
+    assert tinted.startswith("#") and len(tinted) == 7 and tinted != "#232629"
+
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    saved = theme.save_to_themerc()
+    assert saved.is_file()
+    reloaded = Theme.from_file(saved)
+    assert reloaded.name == "Default"
+    assert reloaded.color("bg_normal", "") == "#232629"
 
 
 def test_parse_kde_colors_and_styles() -> None:
@@ -36,6 +56,7 @@ def test_parse_kde_colors_and_styles() -> None:
         b"Name=VinylDark\n\n"
         b"[Colors:View]\n"
         b"ForegroundNormal=239,240,241\n"
+        b"BackgroundNormal=20,22,24\n"
         b"DecorationFocus=#00bcd4\n"
         b"ForegroundPositive=39,174,96\n\n"
         b"[Kuatiar:Styles]\n"
@@ -44,6 +65,7 @@ def test_parse_kde_colors_and_styles() -> None:
     theme = Theme.from_bytes(raw_ini, source_name="VinylDark")
     assert theme.name == "VinylDark"
     assert theme.color("default", "") == "#eff0f1"
+    assert theme.color("bg_normal", "") == "#141618"
     assert theme.color("title_0", "") == "#00bcd4"
     assert theme.get("info", "") == "italic #1d99f3"
 
@@ -104,10 +126,11 @@ def test_theme_rejects_invalid_ini_syntax() -> None:
         Theme.from_bytes(b"broken_line_without_section_or_equals", source_name="broken")
 
 
-def test_wcag_contrast_foreground() -> None:
-    """Verify WCAG luminance foreground selection (#000000 vs #ffffff)."""
-    assert contrast_foreground("#ffffff") == "#000000"
-    assert contrast_foreground("#3daee9") == "#000000"
+def test_wcag21_contrast_foreground() -> None:
+    """Verify WCAG 2.1 sRGB luminance foreground selection (#181a1c vs #ffffff)."""
+    assert contrast_foreground("#ffffff") == "#181a1c"
+    assert contrast_foreground("#3daee9") == "#181a1c"
+    assert contrast_foreground("#27ae60") == "#181a1c"
     assert contrast_foreground("#1a1a1a") == "#ffffff"
 
 

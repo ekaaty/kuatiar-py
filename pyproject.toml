@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kuatiar"
-version = "0.9.88"
+version = "0.9.89"
 description = "Semantic CLI rendering engine and terminal interface abstractor"
 readme = "README.md"
 license = "Apache-2.0"

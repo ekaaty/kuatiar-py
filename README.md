@@ -4,11 +4,12 @@ Semantic CLI rendering engine and terminal interface abstractor for Ekaaty appli
 
 ## Features
 
+- **Atomic Grid Primitives & Decoupled Styles:** Bottom-up terminal rendering model (`Cell`, `Span`, `Line`, `Surface`) paired with decoupled style descriptors (`CellStyle`, `SpanStyle`, `LineStyle`, `SurfaceStyle`) and backend-agnostic `Reporter` / `Widget` protocols.
+- **Rich, Plain & JSONL Output Modes:** Renders zero-dependency TrueColor ANSI terminal layouts, degrades cleanly to plain text in non-TTY/headless environments (or when `NO_COLOR` is set), and streams versioned JSONL events (`kuatiar.v1`) for automation.
+- **Rich Terminal Widgets:** Includes 14 composed widgets (`Title`, `Rule`, `List`, `ListItem`, `Pill`, `Flux`, `Bar`, `Progress`, `TextBox`, `Blockquote`, `CodeBox`, `Alert`, `Table`, and `JsonDump`).
 - **Structured Hierarchy:** Multi-level section headers (`title`), dynamic terminal-width horizontal rules (`line`), and level-aware progression bullets (`item`).
 - **Semantic Status Engine:** Standardized status markers (`info`, `notice`, `hint`, `success`, `warning`, `error`, `critical`, `debug`) with automatic `stdout`/`stderr` stream routing.
 - **Native KDE & Konsole Theme System:** Built-in Breeze fallback palette with zero-dependency INI parsing (`configparser`) for KDE `.colors`, Konsole `.colorscheme`, and compiled `themerc` caches (`~/.config/kuatiar/themerc`).
-- **Rich, Plain & JSONL Output Modes:** Renders TrueColor terminal layouts via Rich, degrades cleanly to ASCII plain text in non-TTY/headless environments (or when `NO_COLOR` is set / `rich` is unavailable), and streams versioned JSONL events (`kuatiar.v1`) for automation.
-- **Rich Terminal Widgets:** Built-in N-column summary tables (`table`), two-line workflow pipelines with WCAG contrast badges (`flux_diagram`), and syntax-highlighted JSON output (`json_dump`).
 
 ## Installation
 
@@ -46,7 +47,7 @@ uv sync
 # Check formatting, linting, and strict static types
 uv run ruff format --check .
 uv run ruff check .
-uv run mypy kuatiar tests
+uv run mypy kuatiar tests examples
 
 # Run headless unit tests
 uv run pytest
@@ -76,6 +77,7 @@ ui.item(f"Theme engine initialized ({theme.name})", level=1)
 ui.status("success", "All checks passed.", ilevel=1)
 
 ui.flux_diagram(steps=["Discover", "Validate", "Build", "Publish"], label="Pipeline:")
+ui.alert("tip", "Set KUATIAR_OUTPUT=json to emit structured JSONL events.", compact=True)
 ```
 
 ## Configuration & Environment Variables
