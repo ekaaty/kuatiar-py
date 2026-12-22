@@ -14,7 +14,14 @@ from kuatiar.colorscheme import (
     theme_cache_path,
     validate_scheme_name,
 )
-from kuatiar.console import ConsoleReporter, ReporterOptions, TitleOptions
+from kuatiar.console import (
+    ConsoleReporter,
+    ReporterOptions,
+    RichText,
+    SpanKind,
+    TextSpan,
+    TitleOptions,
+)
 from kuatiar.defaults import (
     STYLE_DEFAULTS,
     default_palette,
@@ -27,6 +34,7 @@ from kuatiar.protocol import (
     parse_output_mode,
     resolve_output_mode,
 )
+from kuatiar.style import visible_width, wrap_visible
 from kuatiar.symbols import Symbol
 from kuatiar.theme import (
     MAX_THEME_BYTES,
@@ -44,7 +52,10 @@ __all__ = [
     "OutputMode",
     "ProtocolEnvelope",
     "ReporterOptions",
+    "RichText",
+    "SpanKind",
     "Symbol",
+    "TextSpan",
     "Theme",
     "ThemeLoadError",
     "TitleOptions",
@@ -58,4 +69,6 @@ __all__ = [
     "scheme_search_dirs",
     "theme_cache_path",
     "validate_scheme_name",
+    "visible_width",
+    "wrap_visible",
 ]

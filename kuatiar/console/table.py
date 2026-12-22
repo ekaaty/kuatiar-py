@@ -11,11 +11,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from kuatiar.style import visible_width
+
 try:
     from rich.errors import MissingStyle, StyleSyntaxError
     from rich.padding import Padding
     from rich.style import Style
     from rich.table import Table
+    from rich.text import Text
 except ImportError:
     MissingStyle = ValueError  # type: ignore[misc, assignment]
     StyleSyntaxError = ValueError  # type: ignore[misc, assignment]
@@ -111,10 +114,10 @@ def _compute_column_widths(
 
     widths = [0] * num_cols
     for idx, head in enumerate(headers):
-        widths[idx] = max(widths[idx], len(head))
+        widths[idx] = max(widths[idx], visible_width(head))
     for row in rows:
         for idx, cell in enumerate(row):
-            widths[idx] = max(widths[idx], len(cell))
+            widths[idx] = max(widths[idx], visible_width(cell))
 
     col_padding = 4
     total_width = reporter.terminal_width(1)
@@ -182,6 +185,13 @@ def resolve_table_style(reporter: ConsoleReporter, style_cfg: dict[str, Any]) ->
     )
 
 
+def _to_rich_renderable(cell: str) -> str | Text:
+    """Convert cells containing ANSI/OSC escape codes into Rich Text objects."""
+    if "\x1b" in cell:
+        return Text.from_ansi(cell)
+    return cell
+
+
 def render_rich_table(
     reporter: ConsoleReporter,
     data: dict[str, Any],
@@ -217,7 +227,11 @@ def render_rich_table(
         )
         for idx in range(num_cols):
             label = headers[idx] if idx < len(headers) else ""
-            header_table.add_column(label, width=col_widths[idx], no_wrap=(idx < num_cols - 1))
+            header_table.add_column(
+                _to_rich_renderable(label),
+                width=col_widths[idx],
+                no_wrap=(idx < num_cols - 1),
+            )
         reporter.console.print(Padding(header_table, (0, 0, 0, 4)))
 
         if resolved.header_line != "none":
@@ -242,7 +256,9 @@ def render_rich_table(
         body_table.add_column(width=col_widths[idx], no_wrap=(idx < num_cols - 1))
 
     for row in rows:
-        padded_row = [row[idx] if idx < len(row) else "" for idx in range(num_cols)]
+        padded_row = [
+            _to_rich_renderable(row[idx]) if idx < len(row) else "" for idx in range(num_cols)
+        ]
         body_table.add_row(*padded_row)
 
     reporter.console.print(Padding(body_table, (0, 0, 0, 4)))
@@ -268,9 +284,12 @@ def render_plain_table(reporter: ConsoleReporter, data: dict[str, Any]) -> None:
     num_cols = len(col_widths)
 
     def format_cell(text: str, width: int) -> str:
-        if len(text) > width:
+        vw = visible_width(text)
+        if vw > width and "\x1b" not in text:
             return text[:width]
-        return f"{text:<{width}}"
+        if vw >= width:
+            return text
+        return f"{text}{' ' * (width - vw)}"
 
     if any(h.strip() for h in headers):
         hdr_cells = [

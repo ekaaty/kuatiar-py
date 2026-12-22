@@ -184,3 +184,62 @@ def test_flux_diagram_and_json_dump() -> None:
     json_start = output.index("{")
     parsed = json.loads(output[json_start:])
     assert parsed == {"status": "ok", "count": 3}
+
+
+def test_visible_width_ignores_csi_and_osc8() -> None:
+    """Verify visible_width ignores CSI and OSC 8 sequences and handles wide glyphs."""
+    from kuatiar import TextSpan, visible_width
+
+    esc = "\x1b"
+    bel = "\x07"
+    uri = "file:///docs"
+    osc_st = f"{esc}]8;;{uri}{esc}\\Docs{esc}]8;;{esc}\\"
+    osc_bel = f"{esc}]8;;{uri}{bel}Docs{esc}]8;;{bel}"
+
+    assert visible_width("\x1b[1;32mactive\x1b[0m") == 6
+    assert visible_width(osc_st) == 4
+    assert visible_width(osc_bel) == 4
+    assert visible_width("✔ OK") == 4
+    assert visible_width("漢字") == 4
+
+    link_rendered = TextSpan.link("Docs", uri).render(Theme.builtin_default(), use_rich=True)
+    assert visible_width(link_rendered) == 4
+
+
+def test_wrap_visible_preserves_ansi() -> None:
+    """Verify wrap_visible wraps by visible cells and preserves active SGR escapes."""
+    from kuatiar import visible_width, wrap_visible
+
+    styled = "\x1b[1;32mabcdefghij\x1b[0m"
+    wrapped = wrap_visible(styled, 4)
+
+    assert len(wrapped) == 3
+    assert [visible_width(line) for line in wrapped] == [4, 4, 2]
+    assert wrapped[0].endswith("\x1b[0m")
+    assert wrapped[1].startswith("\x1b[1;32m")
+
+
+def test_richtext_and_styled_table_alignment() -> None:
+    """Verify RichText rendering and aligned table columns with ANSI-styled cells."""
+    from kuatiar import RichText, TextSpan, visible_width
+
+    theme = Theme.builtin_default()
+    rt = RichText().push(TextSpan.bold("State: ")).push(TextSpan.link("Docs", "file:///docs"))
+
+    assert rt.visible_width(theme, use_rich=True) == 11
+    assert rt.render(theme, use_rich=False) == "State: Docs (file:///docs)"
+
+    rich_rep, rich_out, _ = _build_rich_reporter()
+    rich_rep.table(
+        {
+            "headers": ["Service", "State"],
+            "rows": [
+                ["sshd", "\x1b[1;32mactive\x1b[0m"],
+                ["firewalld", "active"],
+            ],
+        }
+    )
+
+    active_lines = [line for line in rich_out.getvalue().splitlines() if "active" in line]
+    assert len(active_lines) == 2
+    assert visible_width(active_lines[0]) == visible_width(active_lines[1])
