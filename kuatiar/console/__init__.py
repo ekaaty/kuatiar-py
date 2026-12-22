@@ -11,4 +11,8 @@ from __future__ import annotations
 from kuatiar.console.options import ReporterOptions, TitleOptions
 from kuatiar.console.reporter import ConsoleReporter
 
-__all__ = ["ConsoleReporter", "ReporterOptions", "TitleOptions"]
+__all__ = [
+    "ConsoleReporter",
+    "ReporterOptions",
+    "TitleOptions",
+]

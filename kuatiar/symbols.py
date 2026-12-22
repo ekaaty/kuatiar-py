@@ -1,6 +1,6 @@
 ##
 # @file symbols.py
-# @brief Isolated structural symbols and glyphs for terminal rendering.
+# @brief Isolated structural symbols and glyphs re-exported from kuatiar.primitives.
 #
 # SPDX-FileCopyrightText: 2026 Christian Tosta
 # SPDX-License-Identifier: Apache-2.0
@@ -8,58 +8,111 @@
 
 from __future__ import annotations
 
+from kuatiar.primitives.symbols import (
+    ALERT_CAUTION_ICON,
+    ALERT_IMPORTANT_ICON,
+    ALERT_NOTE_ICON,
+    ALERT_TIP_ICON,
+    ALERT_WARNING_ICON,
+    BAR_HORIZ_BLOCKS,
+    BAR_VERT_BLOCKS,
+    BAR_VERT_STRONG,
+    BAR_VERT_THIN,
+    BLOCK_GUTTER_SEP,
+    BLOCK_LEFT_BAR,
+    EXPANDER_COLLAPSED,
+    EXPANDER_EXPANDED,
+    FLUX_ARROW,
+    HIGHLIGHT_STRONG,
+    HIGHLIGHT_THIN,
+    ITEM_BULLETS,
+    LINE_CHAR_DASHED_STRONG,
+    LINE_CHAR_DASHED_THIN,
+    LINE_CHAR_DOTTED_STRONG,
+    LINE_CHAR_DOTTED_THIN,
+    LINE_CHAR_SOLID_STRONG,
+    LINE_CHAR_SOLID_THIN,
+    LINE_CHAR_UNDER_STRONG,
+    LINE_CHAR_UNDER_THIN,
+    MISC_ARROW_RIGHT,
+    MISC_FLAG,
+    MISC_NONE,
+    MISC_TERMINAL,
+    STATUS_CRITICAL,
+    STATUS_DEBUG,
+    STATUS_ERROR,
+    STATUS_GENERIC,
+    STATUS_HINT,
+    STATUS_SUCCESS,
+    STATUS_WARNING,
+    TITLE_INDICATORS,
+    bullet_for_level,
+    title_indicator_for_level,
+)
+
 
 class Symbol:
     """Isolated structural symbols and glyphs."""
 
-    # Expanders
-    EXPANDER_COLLAPSED: str = "+"
-    EXPANDER_EXPANDED: str = "-"
+    EXPANDER_COLLAPSED: str = EXPANDER_COLLAPSED
+    EXPANDER_EXPANDED: str = EXPANDER_EXPANDED
 
-    # Item bullets (levels 0 to 6)
-    ITEM_BULLET_LEVEL_0: str = "▪"
-    ITEM_BULLET_LEVEL_1: str = "▫"
-    ITEM_BULLET_LEVEL_2: str = "•"
-    ITEM_BULLET_LEVEL_3: str = "◦"
-    ITEM_BULLET_LEVEL_4: str = "‣"
-    ITEM_BULLET_LEVEL_5: str = "▹"
-    ITEM_BULLET_LEVEL_6: str = "⬥"
-    ITEM_BULLET_LEVEL_7: str = "⬦"
+    ITEM_BULLET_LEVEL_0: str = ITEM_BULLETS[0]
+    ITEM_BULLET_LEVEL_1: str = ITEM_BULLETS[1]
+    ITEM_BULLET_LEVEL_2: str = ITEM_BULLETS[2]
+    ITEM_BULLET_LEVEL_3: str = ITEM_BULLETS[3]
+    ITEM_BULLET_LEVEL_4: str = ITEM_BULLETS[4]
+    ITEM_BULLET_LEVEL_5: str = ITEM_BULLETS[5]
+    ITEM_BULLET_LEVEL_6: str = ITEM_BULLETS[6]
+    ITEM_BULLET_LEVEL_7: str = ITEM_BULLETS[7]
 
-    # Line chars
-    LINE_CHAR_UNDER_STRONG: str = "▬"
-    LINE_CHAR_UNDER_THIN: str = "▁"
-    LINE_CHAR_SOLID_STRONG: str = "━"
-    LINE_CHAR_SOLID_THIN: str = "─"
-    LINE_CHAR_DASHED_STRONG: str = "╍"
-    LINE_CHAR_DASHED_THIN: str = "╌"
-    LINE_CHAR_DOTTED_STRONG: str = "┉"
-    LINE_CHAR_DOTTED_THIN: str = "┄"
+    LINE_CHAR_UNDER_STRONG: str = LINE_CHAR_UNDER_STRONG
+    LINE_CHAR_UNDER_THIN: str = LINE_CHAR_UNDER_THIN
+    LINE_CHAR_SOLID_STRONG: str = LINE_CHAR_SOLID_STRONG
+    LINE_CHAR_SOLID_THIN: str = LINE_CHAR_SOLID_THIN
+    LINE_CHAR_DASHED_STRONG: str = LINE_CHAR_DASHED_STRONG
+    LINE_CHAR_DASHED_THIN: str = LINE_CHAR_DASHED_THIN
+    LINE_CHAR_DOTTED_STRONG: str = LINE_CHAR_DOTTED_STRONG
+    LINE_CHAR_DOTTED_THIN: str = LINE_CHAR_DOTTED_THIN
 
-    # Status Symbols
-    STATUS_GENERIC: str = "▪"
-    STATUS_HINT: str = "⟡"
-    STATUS_SUCCESS: str = "✔"
-    STATUS_ERROR: str = "✖"
-    STATUS_CRITICAL: str = "▲"
-    STATUS_WARNING: str = "✱"
-    STATUS_DEBUG: str = "❖"
+    BLOCK_LEFT_BAR: str = BLOCK_LEFT_BAR
+    BLOCK_GUTTER_SEP: str = BLOCK_GUTTER_SEP
+    FLUX_ARROW: str = FLUX_ARROW
 
-    # Title indicators (levels 0 to 5)
-    TITLE_LEVEL_0: str = "❱❱❱"
-    TITLE_LEVEL_1: str = "❱❱"
-    TITLE_LEVEL_2: str = "❱"
-    TITLE_LEVEL_3: str = "›››"  # noqa: RUF001
-    TITLE_LEVEL_4: str = "››"  # noqa: RUF001
-    TITLE_LEVEL_5: str = "›"  # noqa: RUF001
+    BAR_VERT_STRONG: str = BAR_VERT_STRONG
+    BAR_VERT_THIN: str = BAR_VERT_THIN
+    BAR_HORIZ_BLOCKS: tuple[str, ...] = BAR_HORIZ_BLOCKS
+    BAR_VERT_BLOCKS: tuple[str, ...] = BAR_VERT_BLOCKS
 
-    # Highlighted items
-    HIGHLIGHT_STRONG: str = "▬"
-    HIGHLIGHT_THIN: str = "▁"
+    STATUS_GENERIC: str = STATUS_GENERIC
+    STATUS_HINT: str = STATUS_HINT
+    STATUS_SUCCESS: str = STATUS_SUCCESS
+    STATUS_ERROR: str = STATUS_ERROR
+    STATUS_CRITICAL: str = STATUS_CRITICAL
+    STATUS_WARNING: str = STATUS_WARNING
+    STATUS_DEBUG: str = STATUS_DEBUG
 
-    # Miscellaneous
-    MISC_FLAG: str = "⚑"
-    MISC_ARROW_RIGHT: str = "🢂"
-    MISC_TERMINAL: str = "$"
-    TERMINAL: str = "$"
-    MISC_NONE: str = ""
+    ALERT_NOTE_ICON: str = ALERT_NOTE_ICON
+    ALERT_TIP_ICON: str = ALERT_TIP_ICON
+    ALERT_IMPORTANT_ICON: str = ALERT_IMPORTANT_ICON
+    ALERT_WARNING_ICON: str = ALERT_WARNING_ICON
+    ALERT_CAUTION_ICON: str = ALERT_CAUTION_ICON
+
+    TITLE_LEVEL_0: str = TITLE_INDICATORS[0]
+    TITLE_LEVEL_1: str = TITLE_INDICATORS[1]
+    TITLE_LEVEL_2: str = TITLE_INDICATORS[2]
+    TITLE_LEVEL_3: str = TITLE_INDICATORS[3]
+    TITLE_LEVEL_4: str = TITLE_INDICATORS[4]
+    TITLE_LEVEL_5: str = TITLE_INDICATORS[5]
+
+    HIGHLIGHT_STRONG: str = HIGHLIGHT_STRONG
+    HIGHLIGHT_THIN: str = HIGHLIGHT_THIN
+
+    MISC_FLAG: str = MISC_FLAG
+    MISC_ARROW_RIGHT: str = MISC_ARROW_RIGHT
+    MISC_TERMINAL: str = MISC_TERMINAL
+    TERMINAL: str = MISC_TERMINAL
+    MISC_NONE: str = MISC_NONE
+
+
+__all__ = ["Symbol", "bullet_for_level", "title_indicator_for_level"]
